@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ 컴퓨터보안 프리미엄 기출학습 시스템</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for Modern Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+    <div class="glass-bg"></div>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="logo-icon">🛡️</span>
+                <div class="logo-text">
+                    <h1>COMP SEC</h1>
+                    <p>기출학습 시스템</p>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button id="nav-dashboard" class="nav-btn active" onclick="switchTab('dashboard')">
+                    <span class="btn-icon">📊</span> 대시보드
+                </button>
+                <button id="nav-practice" class="nav-btn" onclick="switchTab('practice')">
+                    <span class="btn-icon">📝</span> 기출문제 풀이
+                </button>
+                <button id="nav-mock" class="nav-btn" onclick="switchTab('mock')">
+                    <span class="btn-icon">⏱️</span> 실전 모의고사
+                </button>
+                <button id="nav-incorrect" class="nav-btn" onclick="switchTab('incorrect')">
+                    <span class="btn-icon">🔥</span> 오답 노트 <span id="incorrect-badge" class="badge">0</span>
+                </button>
+                <button id="nav-theory" class="nav-btn" onclick="switchTab('theory')">
+                    <span class="btn-icon">📖</span> 이론 슬라이드
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()">
+                    <span id="theme-icon">☀️</span> <span id="theme-text">라이트 모드</span>
+                </button>
+                <p class="credits">Designed by Antigravity</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- TAB 1: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-content active">
+                <header class="tab-header">
+                    <h2>학습 통계 대시보드</h2>
+                    <p>오늘도 스마트하게 컴퓨터보안 마스터하기!</p>
+                </header>
+                
+                <!-- Stat Cards Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-header">
+                            <span class="stat-title">기출문제 학습률</span>
+                            <span class="stat-icon">📈</span>
+                        </div>
+                        <div class="stat-value"><span id="stat-progress">0</span>%</div>
+                        <div class="stat-subtitle">전체 66문항 중 <span id="stat-solved-count">0</span>개 완료</div>
+                        <div class="progress-bar-container">
+                            <div id="stat-progress-bar" class="progress-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card green">
+                        <div class="stat-header">
+                            <span class="stat-title">평균 정답률</span>
+                            <span class="stat-icon">🎯</span>
+                        </div>
+                        <div class="stat-value"><span id="stat-accuracy">0</span>%</div>
+                        <div class="stat-subtitle">학습 기출 정답 정확도</div>
+                    </div>
+                    
+                    <div class="stat-card red">
+                        <div class="stat-header">
+                            <span class="stat-title">오답 보관소</span>
+                            <span class="stat-icon">🔥</span>
+                        </div>
+                        <div class="stat-value"><span id="stat-incorrect-count">0</span>문항</div>
+                        <div class="stat-subtitle">다시 복습해야 할 문제들</div>
+                    </div>
+
+                    <div class="stat-card purple">
+                        <div class="stat-header">
+                            <span class="stat-title">이론 슬라이드</span>
+                            <span class="stat-icon">📖</span>
+                        </div>
+                        <div class="stat-value"><span id="stat-theory-progress">0</span>%</div>
+                        <div class="stat-subtitle">235페이지 중 <span id="stat-theory-count">0</span>쪽 학습</div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities & Chapter Progress -->
+                <div class="dashboard-body">
+                    <div class="dashboard-card main-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                            <h3 style="margin: 0; display: flex; align-items: center; gap: 8px;">📚 단원별 기출문제 구성</h3>
+                            <button onclick="resetAllPracticeProgress()" class="btn-sec" style="padding: 8px 16px; font-size: 13px; border-radius: var(--border-radius-md); display: flex; align-items: center; gap: 6px;">🔄 풀이 기록 초기화</button>
+                        </div>
+                        <div class="chapter-list" id="dashboard-chapters">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card sub-card">
+                        <h3>💡 학습 팁</h3>
+                        <div class="tips-container">
+                            <div class="tip-item">
+                                <div class="tip-icon">🛡️</div>
+                                <div class="tip-text">
+                                    <h4>대칭키 vs 공개키 암호화</h4>
+                                    <p>대칭키 암호화는 속도가 빠르지만 키 분배가 어렵고, 공개키 암호화는 기밀성 및 서명이 가능하지만 연산 속도가 느립니다.</p>
+                                </div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">🔍</div>
+                                <div class="tip-text">
+                                    <h4>디지털 증거의 5대 원칙</h4>
+                                    <p>정당성, 신속성, 연계보관성, 무결성, 재현성의 원칙을 반드시 기억하세요!</p>
+                                </div>
+                            </div>
+                            <div class="tip-item">
+                                <div class="tip-icon">⏱️</div>
+                                <div class="tip-text">
+                                    <h4>실전처럼 훈련하기</h4>
+                                    <p>모의고사 모드를 사용하여 20문항을 20분 내에 풀어보는 훈련을 지속하세요.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: PRACTICE MODE -->
+            <section id="tab-practice" class="tab-content">
+                <header class="tab-header">
+                    <h2>기출문제 1문항 풀이</h2>
+                    <p>정답이 가려진 화면에서 신중하게 답을 골라보세요.</p>
+                </header>
+                
+                <div class="quiz-container">
+                    <div class="quiz-main">
+                        <!-- Chapter Info & Navigation -->
+                        <div class="quiz-header">
+                            <span id="quiz-chapter" class="chapter-tag">Chapter Info</span>
+                            <span id="quiz-page-indicator" class="page-indicator">Question 0 of 0</span>
+                        </div>
+                        
+                        <!-- Slide Image Box -->
+                        <div class="slide-viewport">
+                            <img id="quiz-image" src="" alt="기출문제 이미지" class="slide-img">
+                            <div id="quiz-result-overlay" class="result-overlay hidden">
+                                <span id="overlay-emoji" class="overlay-emoji">🎉</span>
+                                <span id="overlay-text" class="overlay-text">정답입니다!</span>
+                            </div>
+                        </div>
+
+                        <!-- Answer Selector Controls -->
+                        <div class="quiz-controls-wrapper">
+                            <div class="answer-buttons">
+                                <button onclick="selectOption(1)" class="option-btn" id="opt-1"><span class="opt-num">①</span> 1번 보기</button>
+                                <button onclick="selectOption(2)" class="option-btn" id="opt-2"><span class="opt-num">②</span> 2번 보기</button>
+                                <button onclick="selectOption(3)" class="option-btn" id="opt-3"><span class="opt-num">③</span> 3번 보기</button>
+                                <button onclick="selectOption(4)" class="option-btn" id="opt-4"><span class="opt-num">④</span> 4번 보기</button>
+                            </div>
+                            
+                            <!-- Action Controls -->
+                            <div class="quiz-actions">
+                                <button onclick="prevQuestion()" class="btn-sec" id="btn-quiz-prev">이전 문제</button>
+                                <button onclick="resetCurrentQuestion()" class="btn-sec hidden" id="btn-quiz-reset">🔄 다시 풀기</button>
+                                <button onclick="toggleIncorrectVaultCurrent()" class="btn-sec warning-btn" id="btn-quiz-vault">
+                                    ⭐ 오답노트 추가
+                                </button>
+                                <button onclick="nextQuestion()" class="btn-pri" id="btn-quiz-next">다음 문제</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: MOCK EXAM MODE -->
+            <section id="tab-mock" class="tab-content">
+                <header class="tab-header">
+                    <h2>실전 모의고사</h2>
+                    <p>실제 시험 환경과 유사하게 임의의 문제를 시간 내에 풀어봅니다.</p>
+                </header>
+                
+                <!-- Mock Setup -->
+                <div id="mock-setup" class="mock-card">
+                    <h3>📝 모의고사 설정</h3>
+                    <p>풀이할 문항 수와 제한시간을 설정해 주세요.</p>
+                    
+                    <div class="setup-form">
+                        <div class="form-group">
+                            <label for="mock-question-count">출제 문항 수</label>
+                            <select id="mock-question-count">
+                                <option value="10">10문항 (미니 모의고사)</option>
+                                <option value="20" selected>20문항 (기본 모의고사)</option>
+                                <option value="40">40문항 (심화 모의고사)</option>
+                                <option value="66">66문항 (기출 전체 시험)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="mock-timer-select">제한 시간</label>
+                            <select id="mock-timer-select">
+                                <option value="10">10분</option>
+                                <option value="20" selected>20분</option>
+                                <option value="40">40분</option>
+                                <option value="60">60분</option>
+                            </select>
+                        </div>
+                        <button onclick="startMockExam()" class="btn-pri start-btn">모의고사 시작</button>
+                    </div>
+                </div>
+
+                <!-- Mock Exam Running -->
+                <div id="mock-exam-running" class="quiz-container hidden">
+                    <div class="mock-exam-header">
+                        <div class="mock-timer">
+                            ⏱️ 남은 시간: <span id="mock-time">00:00</span>
+                        </div>
+                        <div class="mock-progress">
+                            문항 진행도: <span id="mock-current-idx">1</span> / <span id="mock-total-idx">20</span>
+                        </div>
+                        <button onclick="submitMockExam()" class="btn-pri submit-btn">시험 제출하기</button>
+                    </div>
+                    
+                    <div class="quiz-main">
+                        <div class="quiz-header">
+                            <span id="mock-quiz-chapter" class="chapter-tag">Chapter Info</span>
+                            <span id="mock-quiz-page" class="page-indicator">Question Info</span>
+                        </div>
+                        
+                        <div class="slide-viewport">
+                            <img id="mock-quiz-image" src="" alt="모의고사 기출문제" class="slide-img">
+                        </div>
+                        
+                        <div class="quiz-controls-wrapper">
+                            <div class="answer-buttons">
+                                <button onclick="selectMockOption(1)" class="option-btn" id="m-opt-1"><span class="opt-num">①</span> 1번 선택</button>
+                                <button onclick="selectMockOption(2)" class="option-btn" id="m-opt-2"><span class="opt-num">②</span> 2번 선택</button>
+                                <button onclick="selectMockOption(3)" class="option-btn" id="m-opt-3"><span class="opt-num">③</span> 3번 선택</button>
+                                <button onclick="selectMockOption(4)" class="option-btn" id="m-opt-4"><span class="opt-num">④</span> 4번 선택</button>
+                            </div>
+                            
+                            <div class="mock-nav">
+                                <button onclick="prevMockQuestion()" class="btn-sec" id="btn-mock-prev">이전 문항</button>
+                                <div class="omr-shortcuts" id="omr-shortcuts-container">
+                                    <!-- OMR Quick buttons populated by JS -->
+                                </div>
+                                <button onclick="nextMockQuestion()" class="btn-pri" id="btn-mock-next">다음 문항</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mock Exam Report -->
+                <div id="mock-report" class="mock-card hidden">
+                    <div class="report-header">
+                        <h2>📊 모의고사 채점 성적표</h2>
+                        <div class="score-circle">
+                            <span id="report-score">0</span>
+                            <p>점</p>
+                        </div>
+                    </div>
+                    
+                    <div class="report-stats">
+                        <div class="r-stat">
+                            <span class="r-label">정답률</span>
+                            <span id="report-accuracy" class="r-val">0%</span>
+                        </div>
+                        <div class="r-stat">
+                            <span class="r-label">소요 시간</span>
+                            <span id="report-time" class="r-val">00분 00초</span>
+                        </div>
+                        <div class="r-stat">
+                            <span class="r-label">맞춘 문항</span>
+                            <span id="report-correct" class="r-val">0 / 0</span>
+                        </div>
+                    </div>
+                    
+                    <h3>🔍 오답 및 결과 분석</h3>
+                    <div class="report-table-container">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>번호</th>
+                                    <th>원래 페이지</th>
+                                    <th>단원</th>
+                                    <th>내가 마킹한 답</th>
+                                    <th>정답</th>
+                                    <th>결과</th>
+                                    <th>이동</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-table-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="report-actions">
+                        <button onclick="exitMockReport()" class="btn-sec">대시보드로 나가기</button>
+                        <button onclick="addAllIncorrectToVault()" class="btn-sec warning-btn">틀린 문제 전부 오답노트에 추가</button>
+                        <button onclick="retryMockExam()" class="btn-pri">다시 시작하기</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: INCORRECT ANSWERS VAULT -->
+            <section id="tab-incorrect" class="tab-content">
+                <header class="tab-header">
+                    <h2>스마트 오답 노트</h2>
+                    <p>틀렸던 문제들을 완벽하게 마스터할 때까지 모아두고 다시 풀어보세요.</p>
+                </header>
+                
+                <!-- Vault Empty Info -->
+                <div id="vault-empty-state" class="empty-state">
+                    <span class="empty-icon">🎉</span>
+                    <h3>오답 보관소가 텅 비어 있습니다!</h3>
+                    <p>모든 기출문제를 완벽하게 풀었거나 오답이 등록되지 않았습니다.</p>
+                    <button onclick="switchTab('practice')" class="btn-pri">기출문제 풀러 가기</button>
+                </div>
+
+                <!-- Vault Active State -->
+                <div id="vault-active-state" class="vault-container hidden">
+                    <div class="vault-sidebar">
+                        <div class="vault-sidebar-header">
+                            <h3>📌 오답 리스트</h3>
+                            <button onclick="startVaultQuiz()" class="btn-pri run-all-btn">오답만 모아 풀기</button>
+                        </div>
+                        <div class="vault-list" id="vault-list-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    
+                    <div class="vault-workspace">
+                        <div id="vault-question-viewer" class="quiz-main">
+                            <div class="quiz-header">
+                                <span id="vault-chapter" class="chapter-tag">Chapter Info</span>
+                                <span id="vault-page-indicator" class="page-indicator">Page Info</span>
+                            </div>
+                            
+                            <div class="slide-viewport">
+                                <img id="vault-image" src="" alt="오답노트 문제 이미지" class="slide-img">
+                                <div id="vault-result-overlay" class="result-overlay hidden">
+                                    <span id="vault-overlay-emoji" class="overlay-emoji">🎉</span>
+                                    <span id="vault-overlay-text" class="overlay-text">정답입니다!</span>
+                                </div>
+                            </div>
+                            
+                            <div class="quiz-controls-wrapper">
+                                <div class="answer-buttons">
+                                    <button onclick="selectVaultOption(1)" class="option-btn" id="v-opt-1"><span class="opt-num">①</span> 1번 보기</button>
+                                    <button onclick="selectVaultOption(2)" class="option-btn" id="v-opt-2"><span class="opt-num">②</span> 2번 보기</button>
+                                    <button onclick="selectVaultOption(3)" class="option-btn" id="v-opt-3"><span class="opt-num">③</span> 3번 보기</button>
+                                    <button onclick="selectVaultOption(4)" class="option-btn" id="v-opt-4"><span class="opt-num">④</span> 4번 보기</button>
+                                </div>
+                                
+                                <div class="vault-actions">
+                                    <button onclick="removeCurrentFromVault()" class="btn-sec warning-btn">🚨 오답노트에서 영구 삭제</button>
+                                    <p class="vault-guide-text">문제를 맞추면 오답노트에서 자동으로 제외할 수 있습니다.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: THEORY SLIDES VIEW -->
+            <section id="tab-theory" class="tab-content">
+                <header class="tab-header">
+                    <h2>이론 슬라이드 뷰어</h2>
+                    <p>기출문제 외에 PDF에 있는 총 235페이지 분량의 강의 이론 노트를 탐색합니다.</p>
+                </header>
+                
+                <div class="theory-container">
+                    <div class="theory-sidebar">
+                        <h3>📁 챕터 네비게이터</h3>
+                        <div class="theory-chapters">
+                            <button onclick="jumpToTheoryPage(1)" class="theory-chap-btn active" id="t-chap-1">1. 컴퓨터보안 개요</button>
+                            <button onclick="jumpToTheoryPage(31)" class="theory-chap-btn" id="t-chap-2">2. 암호학 & 대칭키 암호</button>
+                            <button onclick="jumpToTheoryPage(76)" class="theory-chap-btn" id="t-chap-3">3. 공개키 암호 & 서명</button>
+                            <button onclick="jumpToTheoryPage(111)" class="theory-chap-btn" id="t-chap-4">4. 사이버공격 & 악성코드</button>
+                            <button onclick="jumpToTheoryPage(141)" class="theory-chap-btn" id="t-chap-5">5. 네트워크 보안 & 방화벽</button>
+                            <button onclick="jumpToTheoryPage(181)" class="theory-chap-btn" id="t-chap-6">6. 시스템 및 메일 보안</button>
+                            <button onclick="jumpToTheoryPage(211)" class="theory-chap-btn" id="t-chap-7">7. 디지털 포렌식 & 웹보안</button>
+                        </div>
+                    </div>
+                    
+                    <div class="theory-viewer">
+                        <div class="theory-header">
+                            <div class="theory-meta">
+                                📖 슬라이드 전체 학습 : <span id="theory-current-page">1</span> / 235
+                            </div>
+                            <div class="theory-jump">
+                                <input type="number" id="theory-page-input" min="1" max="235" value="1">
+                                <button onclick="jumpToTheoryPageInput()" class="btn-sec">이동</button>
+                            </div>
+                        </div>
+                        
+                        <div class="slide-viewport large">
+                            <img id="theory-image" src="images/slide_1.png" alt="강의 슬라이드 이미지" class="slide-img">
+                        </div>
+                        
+                        <div class="theory-controls">
+                            <button onclick="prevTheoryPage()" class="btn-sec">◀ 이전 페이지</button>
+                            <p class="guide-toast">💡 키보드 방향키(◀, ▶)로도 탐색할 수 있습니다.</p>
+                            <button onclick="nextTheoryPage()" class="btn-pri">다음 페이지 ▶</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Script association -->
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
